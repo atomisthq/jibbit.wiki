@@ -67,7 +67,7 @@ I left the `:image-name` in my configuration (for my non-skaffold builds) but it
 
 ### Caveats for Syncing
 
-Skaffold has a feature which is enabled in the above `skaffold.yaml` file.  `build.artifacts[0].sync' will watch for changes to clj files and will upload them to the top read-write layer of the container in the running pod!  If your deployment is setup to detect these file updates, and reload the namespace, you'll have a workflow where local `.clj` file changes will re-load on the remote server.
+Skaffold has a feature which is enabled in the above `skaffold.yaml` file.  `build.artifacts[0].sync` will watch for changes to clj files and will upload them to the top read-write layer of the container in the running pod!  If your deployment is setup to detect these file updates, and reload the namespace, you'll have a workflow where local `.clj` file changes will re-load on the remote server.
 
 * does not work with `:aot` mode right now.  If your `jib.edn` sets `:aot` to true, the container JVM process will not have a `src` directory in the classpath
 * there can be issues if the `*.clj` files in the container's application layer are owned by root, but the container process is running as non-root.  This breaks skaffold syncing.  If you are using the `:user` option in jib.edn to make sure the container runs as a non-root user (which is a good idea), then you may need to remove the `:user` option and let the container run as root.  If your base image is the default `distroless/java` or you've used one of the official `openjdk` images then jib will package your .clj files with a "nobody" ownership that wee know will work.  This way you can continue to run non-root but syncing will still work.
