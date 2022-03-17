@@ -22,7 +22,7 @@ build:
   artifacts:
   - image: gcr.io/personalsdm-216019/gcr-clj-web
     custom:
-      buildCommand: clj -T:jib build
+      buildCommand: clj -Tjib build
       dependencies:
         paths:
         - src/**/*.clj
@@ -50,6 +50,20 @@ skaffold dev
 ``` 
 
 It will run through a workflow to push at least one image, deploy the spec, wait for the pod, and possibly do a port forward if you include the `portForward` section.  You'll probably need a `deployment.yaml` and `service.yaml` spec, but you won't need to update the image tags as part of this workflow.  Skaffold will take care of that.
+
+### Skaffold decides on the image name
+
+To make sure that skaffold and jib don't conflict, let skaffold control the image name.  Skaffold will run the `clj -Tjib build` with an environment that has the `IMAGE` variable set to the image name jibbit should use.  One way you can integrate with this is to use the `:tagger` keyword in the `:target-image` map.
+
+```clj
+{:target-image {:type :registry
+                :image-name "gcr.io/personalsdm-216019/gcr-clj-web"
+                :tagger {:fn jibbit.tagger/environment :args {:varname "IMAGE"}}
+                :authorizer {:fn jibbit.gcloud/authorizer}}}
+
+```
+
+I left the `:image-name` in my configuration (for my non-skaffold builds) but it is completely over-ridden by whatever skaffold wants.  The `:authorizer` is still configured to use my local `gcloud` configuration for authentication and project selection.  It would be something else if you're building to EKS, or a private kubernetes cluster in local kube config.
 
 ### Caveats for Syncing
 
